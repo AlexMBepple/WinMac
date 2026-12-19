@@ -177,6 +177,7 @@ pub fn check(path: &str, content: &[u8]) -> Vec<String> {
         path,
         "Build Launcher.command"
             | "tools/macos/tests/BindingTests.swift"
+            | "tools/macos/tests/CommunityTests.swift"
             | "tools/macos/tests/Launcher.swift"
             | "tools/macos/tests/Updates.swift"
             | "tools/macos/launcher/Info.plist"
@@ -297,6 +298,14 @@ mod tests {
             return;
         }
         super::run(&crate::workspace_root(), false).unwrap();
+    }
+
+    #[test]
+    fn community_tests_are_text_source_only() {
+        let path = "tools/macos/tests/CommunityTests.swift";
+        assert!(check(path, b"import Foundation\n").is_empty());
+        assert!(!check(path, b"data\0").is_empty());
+        assert!(!check("tools/macos/tests/Other.swift", b"import Foundation\n").is_empty());
     }
 
     #[test]

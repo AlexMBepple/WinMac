@@ -1,4 +1,4 @@
-// swiftc tools/macos/{launcher/Community,tests/CommunityTests}.swift -o target/test-community && target/test-community
+// swiftc tools/macos/{launcher/Community,launcher/Style,tests/CommunityTests}.swift -o target/test-community && target/test-community
 import Foundation
 
 @main
@@ -24,16 +24,17 @@ struct CommunityTests {
         precondition(!balanced.matches(chip: "M1 Max", family: "M1", ram: 16))
         precondition(!balanced.matches(chip: "M1 Pro", family: "M1", ram: 32))
 
-        let balanced1080 = communitySets.first { $0.id == "16gb-1080p-balanced" }!
-        precondition(balanced1080.matches(chip: "M1 Pro", family: "M1", ram: 16))
-        precondition(balanced1080.matches(chip: "M5 Air", family: "M5", ram: 16))
-        precondition(!balanced1080.matches(chip: "M2", family: "M2", ram: 16))
-        precondition(!balanced1080.matches(chip: "M1 Pro", family: "M1", ram: 32))
-
-        let maxFPS = communitySets.first { $0.id == "16gb-720p-max-fps" }!
-        precondition(maxFPS.matches(chip: "M5 Air", family: "M5", ram: 16))
-        precondition(!maxFPS.matches(chip: "M1 Pro", family: "M1", ram: 16))
-        precondition(!maxFPS.matches(chip: "M5 Air", family: "M5", ram: 32))
+        // An empty chip list covers every chip. The RAM filter still applies.
+        for id in ["16gb-1080p-balanced", "16gb-720p-max-fps"] {
+            let preset = communitySets.first { $0.id == id }!
+            precondition(preset.chips.isEmpty)
+            precondition(preset.matches(chip: "M1 Pro", family: "M1", ram: 16))
+            precondition(preset.matches(chip: "M2", family: "M2", ram: 16))
+            precondition(preset.matches(chip: "M5 Air", family: "M5", ram: 16))
+            precondition(!preset.matches(chip: "M1 Pro", family: "M1", ram: 32))
+            precondition(!preset.matches(chip: "M2 Max", family: "M2", ram: 32))
+            precondition(!preset.matches(chip: "M5 Air", family: "M5", ram: 32))
+        }
 
         print("Community tests passed")
     }
